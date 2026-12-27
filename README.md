@@ -8,4 +8,4 @@ Or run everything in `night_owl.ipynb` (Colab or Jupyter).
 
 - `sql/01_clean.sql`, `sql/02_questions.sql`: cleaning and the 12 queries (DuckDB)
 - `report/report.pdf`, `report/cfo_memo.pdf`
-- Live dashboard: ADD LINK
+- Live dashboard: https://zippto-night-owl-analysis-1204.streamlit.app/
