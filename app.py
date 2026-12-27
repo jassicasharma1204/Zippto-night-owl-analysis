@@ -28,18 +28,20 @@ d = load()
 with st.sidebar:
     st.header("Filters")
     weeks = st.slider("Weeks (night delivery starts in week 9)", 1, 16, (9, 16))
-    cities = st.pills("City", list(CITIES), selection_mode="multi", default=list(CITIES))
-    bands = {"00–04 (night)": (0,3), "04–06": (4,5), "06–12": (6,11), "12–18": (12,17), "18–22": (18,21), "22–24": (22,23)}
-    picked = st.pills("Hour of day", list(bands), selection_mode="multi", default=list(bands))
-    groups = st.pills("Experiment group", ["free_delivery","control","unassigned"], selection_mode="multi",
-                      default=["free_delivery","control","unassigned"], format_func=lambda x: x.replace("_"," ").capitalize())
+    city_pick = st.selectbox("City", ["All cities", *CITIES])
+    bands = {"00–04 (night)": (0,3), "06–12": (6,11), "12–18": (12,17), "18–22": (18,21), "22–24": (22,23)}
+    band_pick = st.selectbox("Hour of day", ["All hours", *bands])
+    group_pick = st.selectbox("Experiment group", ["All customers", "Free delivery", "Control", "Unassigned"])
+cities = list(CITIES) if city_pick == "All cities" else [city_pick]
+picked = list(bands) if band_pick == "All hours" else [band_pick]
+groups = ["free_delivery","control","unassigned"] if group_pick == "All customers" else [group_pick.lower().replace(" ","_")]
 hours = [h for b in picked for h in range(bands[b][0], bands[b][1]+1)]
 f = d[d.week.between(*weeks) & d.city.isin(cities) & d.hr.isin(hours) & d.grp.isin(groups)]
 
 st.title("🦉 Zippto Night Owl")
 st.write("Does delivering between midnight and 4 AM pay for itself?")
 if f.empty:
-    st.info("No orders match these filters. Select at least one city, hour band and group."); st.stop()
+    st.info("No orders match these filters. Try a wider week range or a different filter."); st.stop()
 
 # night versus day, side by side
 for period, col in zip(["night","day"], st.columns(2)):
@@ -54,7 +56,7 @@ for period, col in zip(["night","day"], st.columns(2)):
 # signature chart: the 24-hour clock of margin
 h = f.groupby("hr").agg(cm=("cm","mean")).reset_index()
 fig = go.Figure(go.Bar(x=h.hr, y=h.cm, marker_color=[NIGHT if x<4 else DAY for x in h.hr], hovertemplate="%{x}:00<br>₹%{y:.1f} per order<extra></extra>"))
-fig.update_layout(title="Margin per order through the day", xaxis=dict(title="Hour (IST)", dtick=2), yaxis_title="₹")
+fig.update_layout(title="Margin per order through the day", xaxis=dict(title="Hour (IST)", dtick=2), yaxis=dict(tickprefix="₹"))
 fig.add_hline(y=0, line_color="gray"); show(fig)
 
 trend, cityt, exp, drill = st.tabs(["Weekly trend", "Cities", "Free delivery test", "Drill down"])
