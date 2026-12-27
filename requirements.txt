@@ -1,0 +1,8 @@
+duckdb
+pandas
+numpy
+scipy
+streamlit>=1.50
+plotly
+pyarrow
+reportlab
